@@ -1,74 +1,68 @@
-# CobrApp Telegram – Automatización de pagos Yape / Plin
+# CobrApp Telegram
 
-Sistema automatizado para registrar pagos enviados por Telegram mediante capturas de pantalla de Yape o Plin.  
-El flujo usa **n8n** como orquestador, **FastAPI + Python** para OCR y validación, y **Excel (.xlsx)** para almacenar los registros.
+Automatización del registro de pagos Yape y Plin enviados a un grupo de Telegram mediante OCR, FastAPI, n8n y Excel.
 
----
+## Descripción
 
-## 1. Descripción del proyecto
+Este proyecto automatiza el flujo de recepción y registro de comprobantes de pago enviados por Telegram.
 
-Este proyecto automatiza el registro de pagos de una academia/gimnasio cuyos clientes envían capturas de pago al grupo de Telegram.
+El sistema:
 
-El sistema realiza lo siguiente:
+- recibe imágenes desde un grupo de Telegram
+- valida si el mensaje contiene una foto
+- descarga la imagen
+- procesa el comprobante con OCR en Python
+- extrae datos relevantes del pago
+- registra la información en Excel
+- detecta comprobantes duplicados o incompletos
+- envía una confirmación automática al grupo
+- genera un reporte diario con el total recaudado
 
-- Recibe imágenes en Telegram.
-- Detecta si el mensaje contiene una foto.
-- Descarga la imagen.
-- La envía a una API en Python.
-- Aplica OCR para extraer datos del comprobante.
-- Identifica:
+## Tecnologías utilizadas
+
+- n8n
+- Python
+- FastAPI
+- pytesseract
+- Pillow
+- openpyxl
+- Docker
+- Telegram Bot API
+- ngrok
+
+## Funcionalidades
+
+- Registro automático de comprobantes desde Telegram
+- Extracción OCR de:
   - origen
   - monto
   - fecha
+  - hora
   - número de operación
-- Guarda los datos en un archivo Excel.
-- Detecta pagos duplicados.
-- Envía una confirmación automática al grupo.
-- Genera un reporte diario con el total recaudado.
+- Validación automática de comprobantes:
+  - válido
+  - duplicado
+  - incompleto
+- Almacenamiento en Excel (`.xlsx`)
+- Respuesta automática al grupo
+- Reporte diario programado
 
----
-
-## 2. Tecnologías utilizadas
-
-- **n8n**
-- **Python**
-- **FastAPI**
-- **pytesseract**
-- **Pillow**
-- **openpyxl**
-- **Docker**
-- **Telegram Bot API**
-- **ngrok**
-
----
-
-## 3. Arquitectura general
-
-### Flujo principal
-Telegram → n8n → descarga imagen → FastAPI OCR → validación → Excel → respuesta al grupo
-
-### Flujo de reporte
-Schedule Trigger → FastAPI `/reporte` → Telegram
-
----
-
-## 4. Estructura del proyecto
+## Estructura del proyecto
 
 ```bash
 CobrApp-Telegram/
-│
 ├── docker-compose.yml
+├── .env
+├── .gitignore
 ├── README.md
-├── workflows/
-│   ├── workflow-principal.json
-│   └── workflow-reporte-diario.json
-│
-├── python-api/
-│   ├── Dockerfile
-│   ├── requirements.txt
-│   └── app/
-│       ├── main.py
-│       └── excel_service.py
-│
-└── data/
-    └── comprobantes.xlsx
+├── pagos/
+└── python-api/
+    ├── Dockerfile
+    ├── requirements.txt
+    └── app/
+        ├── __init__.py
+        ├── main.py
+        ├── excel_service.py
+        ├── ocr.py
+        ├── parser_pago.py
+        └── models.py
